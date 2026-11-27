@@ -35,15 +35,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('target', type=Path, help='translated locale resource')
     parser.add_argument('--format', choices=['json', 'markdown'], default='json')
     parser.add_argument('--rtl', action='store_true', help='warn on Latin-only text in Arabic resources')
+    parser.add_argument('--check-unicode', action='store_true', help='warn on newly introduced replacement characters and runs of question marks')
     parser.add_argument('--skip-placeholders', action='store_true', help='disable placeholder heuristics')
     parser.add_argument('--fail-on', choices=['error', 'warning', 'never'], default='error')
     args = parser.parse_args(argv)
     try:
         data = report(compare(load_resource(args.source), load_resource(args.target), rtl=args.rtl,
-                              check_placeholders=not args.skip_placeholders))
+                              check_placeholders=not args.skip_placeholders, check_unicode=args.check_unicode))
     except (OSError, ValueError, RecursionError) as exc:
         print(f'localelens: {exc}', file=sys.stderr)
         return 2
+    # Explicit UTF-8 avoids lossy inherited terminal encodings on redirected output.
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8', errors='strict')
     print(json.dumps(data, ensure_ascii=False, indent=2) if args.format == 'json' else format_markdown(data))
     counts = data['summary']
     if args.fail_on == 'never':
