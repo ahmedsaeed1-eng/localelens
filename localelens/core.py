@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections import Counter
 from dataclasses import asdict, dataclass
@@ -42,6 +43,23 @@ def load_resource(path: Path) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=_pairs, parse_constant=invalid_constant)
     if not isinstance(data, dict):
         raise ValueError('resource root must be a JSON object')
+    # Python's JSON decoder accepts lone escaped surrogates and overflowed
+    # exponents; neither is a usable UTF-8 resource value.
+    stack = [data]
+    while stack:
+        value = stack.pop()
+        if isinstance(value, str):
+            try:
+                value.encode('utf-8', errors='strict')
+            except UnicodeEncodeError as exc:
+                raise ValueError('resource contains an unpaired Unicode surrogate') from exc
+        elif isinstance(value, dict):
+            stack.extend(value.keys())
+            stack.extend(value.values())
+        elif isinstance(value, list):
+            stack.extend(value)
+        elif isinstance(value, float) and not math.isfinite(value):
+            raise ValueError('resource contains a nonfinite number')
     if path.suffix.lower() == '.arb':
         return {k: v for k, v in data.items() if not k.startswith('@')}
     return data
@@ -126,7 +144,7 @@ def placeholders(text: str) -> Counter[str]:
     return found
 
 
-def compare(source: dict[str, Any], target: dict[str, Any], *, rtl: bool = False, check_placeholders: bool = True) -> list[Issue]:
+def compare(source: dict[str, Any], target: dict[str, Any], *, rtl: bool = False, check_placeholders: bool = True, check_unicode: bool = False) -> list[Issue]:
     issues = []
     def add(severity: str, code: str, path: tuple[str, ...], detail: str) -> None:
         issues.append(Issue(severity, code, pointer(path), detail))
@@ -163,6 +181,13 @@ def compare(source: dict[str, Any], target: dict[str, Any], *, rtl: bool = False
                     missing, extra = expected - actual, actual - expected
                     add('error', 'placeholder_mismatch', path,
                         f'missing {dict(sorted(missing.items()))}; extra {dict(sorted(extra.items()))}')
+            if check_unicode:
+                if b.count('�') > a.count('�'):
+                    add('warning', 'unicode_replacement', path,
+                        'target contains additional U+FFFD replacement characters; review original encoding')
+                if len(re.findall(r'\?{3,}', b)) > len(re.findall(r'\?{3,}', a)):
+                    add('warning', 'unicode_question_run', path,
+                        'target contains additional runs of three or more ASCII question marks; review manually')
             if rtl and b.strip() and LATIN.search(b) and not any(c.isalpha() and ARABIC.fullmatch(c) for c in b):
                 add('warning', 'rtl_latin_only', path, 'Latin characters without Arabic script; review manually')
     check(source, target, ())
