@@ -1,17 +1,44 @@
-<div align="center">
-  <img src="assets/logo.svg" alt="LocaleLens logo" width="112" height="112">
-  <h1>LocaleLens</h1>
-  <p><strong>Catch translation gaps before they reach production.</strong></p>
-  <p>Offline, deterministic localization QA for JSON and Flutter ARB resources.</p>
-  <p>
-    <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-34b58f"></a>
-    <img alt="Python 3.10 or newer" src="https://img.shields.io/badge/python-%3E%3D3.10-3776AB?logo=python&amp;logoColor=white">
-    <img alt="No runtime dependencies" src="https://img.shields.io/badge/dependencies-zero-f5c96a">
-    <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-10243b">
-  </p>
-</div>
+# LocaleLens
 
-## What it does
+<img src="assets/logo.svg" alt="LocaleLens: paired language keys" width="88" align="right">
+
+**Every key. Every locale. No network.**
+
+Offline localization QA for JSON and Flutter ARB resources.
+
+`v0.1.0` · Python 3.10+ · zero runtime dependencies · [MIT](LICENSE)
+
+---
+
+## The missing translation
+
+An English settings screen has a Cancel button. Its Arabic resource has the same key, but the value is empty. A key-count comparison would miss the problem.
+
+| Key | English (en) | العربية (ar) |
+|---|---|---:|
+| welcome | Hello {name}! | <span dir="rtl">أهلاً {name}!</span> |
+| settings.save | Save | <span dir="rtl">حفظ</span> |
+| settings.cancel | Cancel | *(empty)* |
+
+These are examples from the included resources: [English](fixtures/en.arb) and [Arabic](fixtures/ar.arb).
+
+From the source directory, compare the files:
+
+```sh
+python -m localelens fixtures/en.arb fixtures/ar.arb --format markdown
+```
+
+The actual example result:
+
+**1 error · 0 warnings**
+
+| Severity | Code | JSON pointer | Detail |
+|---|---|---|---|
+| error | blank | `/settings/cancel` | nonblank source translated to blank string |
+
+The command exits with code 1. Fix the translation or review the reported key, then rerun the comparison. A supplied [clean Arabic fixture](fixtures/ar_clean.arb) demonstrates a passing report.
+
+## What gets checked
 
 Compare a reference locale with a translated locale and get a stable, actionable report. No API keys, no online service, no modification of translation files.
 
@@ -26,7 +53,7 @@ Compare a reference locale with a translated locale and get a stable, actionable
 
 Deep paths are expressed as [JSON Pointers](https://datatracker.ietf.org/doc/html/rfc6901), so keys containing `/` or `~` stay unambiguous. When an entire object is missing, one issue identifies the missing subtree. ARB metadata keys starting with `@` are ignored at the root.
 
-## Quick start
+## Run it locally
 
 Python 3.10+ is the only runtime prerequisite. From the source directory:
 
@@ -59,7 +86,7 @@ localelens SOURCE TARGET [--format json|markdown] [--rtl]
 
 For stricter CI, pass `--fail-on warning`. For reporting without fail-on-issue behavior, pass `--fail-on never`; invalid input still exits 2.
 
-### Example report
+### JSON report from the example
 
 ```json
 {
@@ -74,7 +101,7 @@ For stricter CI, pass `--fail-on warning`. For reporting without fail-on-issue b
 
 Checks recognize named placeholders (`{name}`, `{{name}}`), common ICU argument starts such as `{count, plural, ...}`, and basic printf `%s`, `%d`, `%i`, `%f` with optional positional indexes (`%2$s`). Named placeholder presence rather than raw occurrence counts is compared so locale-specific plural variants do not trigger spurious failures. Complex ICU quoting, printf width/precision, nested custom syntaxes, plural-category completeness and translation meaning are outside this utility's scope; use `--skip-placeholders` if the project uses unsupported conventions. `--rtl` only flags Latin-only strings for human review, not incorrect layout or linguistic quality.
 
-## Examples and tests
+## Reliability and tests
 
 ```sh
 python -m unittest discover -s tests -v
