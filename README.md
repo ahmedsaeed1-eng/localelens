@@ -6,9 +6,9 @@
 
 Offline localization QA for JSON and Flutter ARB resources.
 
-`v0.1.0` · Python 3.10+ · zero runtime dependencies · [MIT](LICENSE)
+`v0.1.1` · Python 3.10+ · zero runtime dependencies · [MIT](LICENSE)
 
-[![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/localelens?style=flat-square&color=F5CF70)](https://github.com/ahmedsaeed1-eng/localelens/stargazers) ![Offline](https://img.shields.io/badge/runtime-offline-073B3B?style=flat-square) ![9 tests passed locally](https://img.shields.io/badge/local%20tests-9%20passed-238A66?style=flat-square)
+[![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/localelens?style=flat-square&color=F5CF70)](https://github.com/ahmedsaeed1-eng/localelens/stargazers) ![Offline](https://img.shields.io/badge/runtime-offline-073B3B?style=flat-square) ![11 tests passed locally](https://img.shields.io/badge/local%20tests-11%20passed-238A66?style=flat-square)
 
 ---
 
@@ -52,6 +52,7 @@ Compare a reference locale with a translated locale and get a stable, actionable
 | Nonblank reference translated as blank | Error |
 | Named or positional placeholder mismatch | Error |
 | Latin-only text in an Arabic locale (`--rtl`) | Warning |
+| Additional replacement characters or suspicious ASCII `???` runs (`--check-unicode`) | Warning |
 
 Deep paths are expressed as [JSON Pointers](https://datatracker.ietf.org/doc/html/rfc6901), so keys containing `/` or `~` stay unambiguous. When an entire object is missing, one issue identifies the missing subtree. ARB metadata keys starting with `@` are ignored at the root.
 
@@ -75,10 +76,10 @@ localelens fixtures/en.arb fixtures/ar.arb --format markdown
 
 ```text
 localelens SOURCE TARGET [--format json|markdown] [--rtl]
-           [--skip-placeholders] [--fail-on error|warning|never]
+           [--skip-placeholders] [--check-unicode] [--fail-on error|warning|never]
 ```
 
-`json` is the default output format. Reports are printed to stdout so they can be redirected to an artifact. Input errors go to stderr. The comparison does not modify either resource.
+`json` is the default output format. Reports are printed to stdout so they can be redirected to an artifact. Input errors go to stderr. Reports explicitly use UTF-8 output, even if the inherited terminal encoding is not UTF-8. Invalid UTF-8, unpaired Unicode surrogates and nonfinite numbers are rejected. The comparison does not modify either resource.
 
 | Exit code | Meaning |
 |---|---|
@@ -102,6 +103,10 @@ For stricter CI, pass `--fail-on warning`. For reporting without fail-on-issue b
 ### Placeholder scope
 
 Checks recognize named placeholders (`{name}`, `{{name}}`), common ICU argument starts such as `{count, plural, ...}`, and basic printf `%s`, `%d`, `%i`, `%f` with optional positional indexes (`%2$s`). Named placeholder presence rather than raw occurrence counts is compared so locale-specific plural variants do not trigger spurious failures. Complex ICU quoting, printf width/precision, nested custom syntaxes, plural-category completeness and translation meaning are outside this utility's scope; use `--skip-placeholders` if the project uses unsupported conventions. `--rtl` only flags Latin-only strings for human review, not incorrect layout or linguistic quality.
+
+### Optional Unicode review
+
+Use `--check-unicode` to flag newly introduced U+FFFD replacement characters and additional runs of at least three ASCII question marks. These patterns may indicate corruption; they are only warnings and cannot prove which original characters were lost. Ordinary Arabic punctuation `؟` is unaffected. To fail CI on these warnings, add `--fail-on warning`.
 
 ## Reliability and tests
 
