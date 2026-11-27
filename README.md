@@ -8,6 +8,8 @@ Offline localization QA for JSON and Flutter ARB resources.
 
 `v0.1.0` · Python 3.10+ · zero runtime dependencies · [MIT](LICENSE)
 
+[![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/localelens?style=flat-square&color=F5CF70)](https://github.com/ahmedsaeed1-eng/localelens/stargazers) ![Offline](https://img.shields.io/badge/runtime-offline-073B3B?style=flat-square) ![9 tests passed locally](https://img.shields.io/badge/local%20tests-9%20passed-238A66?style=flat-square)
+
 ---
 
 ## The missing translation
