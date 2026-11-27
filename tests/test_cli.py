@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -27,6 +28,20 @@ class CLITests(unittest.TestCase):
         self.assertIn('No issues found.', result.stdout)
         failing = self.invoke('fixtures/en.arb', 'fixtures/ar.arb', '--format', 'markdown')
         self.assertIn('| error | blank | /settings/cancel |', failing.stdout)
+
+    def test_utf8_output_under_ascii_environment(self):
+        with TemporaryDirectory() as root:
+            p, q = Path(root) / 'a.json', Path(root) / 'b.json'
+            p.write_text('{"اسم":"Hello"}', encoding='utf-8')
+            q.write_text('{"اسم":"??? \ufffd"}', encoding='utf-8')
+            output = subprocess.run(
+                [sys.executable, '-m', 'localelens', str(p), str(q), '--check-unicode'],
+                cwd=ROOT, capture_output=True, env={**os.environ, 'PYTHONIOENCODING': 'ascii'}
+            )
+            self.assertEqual(output.returncode, 0)
+            self.assertIn('اسم'.encode('utf-8'), output.stdout)
+            data = json.loads(output.stdout)
+            self.assertEqual(data['summary'], {'errors': 0, 'warnings': 2})
 
     def test_failure_modes(self):
         with TemporaryDirectory() as root:
