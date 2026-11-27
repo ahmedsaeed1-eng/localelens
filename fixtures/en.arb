@@ -1,0 +1,8 @@
+{
+  "@@locale": "en",
+  "welcome": "Hello {name}!",
+  "@welcome": {"placeholders": {"name": {"type": "String"}}},
+  "messages": "{count, plural, one {One message} other {{count} messages}}",
+  "settings": {"save": "Save", "cancel": "Cancel", "notifications": true},
+  "menu": ["Home", "About"]
+}
