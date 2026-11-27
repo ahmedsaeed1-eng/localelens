@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-labelledby="title">
-  <title id="title">LocaleLens logo</title>
-  <rect x="4" y="4" width="192" height="192" rx="45" fill="#10243b"/>
-  <path d="M36 47h77a13 13 0 0 1 13 13v45a13 13 0 0 1-13 13H67l-23 20v-20h-8a13 13 0 0 1-13-13V60a13 13 0 0 1 13-13z" fill="#34d3a1"/>
-  <path d="M49 67h52M49 82h38M49 97h25" stroke="#10243b" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="127" cy="120" r="37" fill="#10243b" stroke="#f5c96a" stroke-width="9"/>
-  <path d="m153 147 24 24" stroke="#f5c96a" stroke-width="12" stroke-linecap="round"/>
-  <path d="m111 119 10 10 21-23" fill="none" stroke="#f5c96a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <title id="title">LocaleLens language keys logo</title>
+  <rect x="4" y="4" width="192" height="192" rx="42" fill="#073B3B"/>
+  <path d="M62 48H52a10 10 0 0 0-10 10v28c0 10-5 14-13 14 8 0 13 4 13 14v28a10 10 0 0 0 10 10h10" fill="none" stroke="#A9F1CF" stroke-width="8" stroke-linecap="round"/>
+  <path d="M138 48h10a10 10 0 0 1 10 10v28c0 10 5 14 13 14-8 0-13 4-13 14v28a10 10 0 0 1-10 10h-10" fill="none" stroke="#A9F1CF" stroke-width="8" stroke-linecap="round"/>
+  <path d="M72 72h56M72 100h56M72 128h56" stroke="#F5CF70" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#E9FFF4">
+    <circle cx="80" cy="72" r="7"/><circle cx="120" cy="72" r="7"/>
+    <circle cx="80" cy="100" r="7"/><circle cx="120" cy="100" r="7"/>
+    <circle cx="80" cy="128" r="7"/>
+  </g>
+  <circle cx="120" cy="128" r="7" stroke="#F5CF70" stroke-width="3" fill="#073B3B"/>
 </svg>
