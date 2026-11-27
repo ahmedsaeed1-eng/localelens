@@ -1,0 +1,7 @@
+{
+  "@@locale": "ar",
+  "welcome": "أهلاً {name}!",
+  "messages": "{count, plural, zero {لا رسائل} one {رسالة واحدة} other {{count} رسائل}}",
+  "settings": {"save": "حفظ", "cancel": "إلغاء", "notifications": true},
+  "menu": ["الرئيسية", "حول"]
+}
