@@ -35,10 +35,19 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(compare({'x': 'Hello'}, {'x': 'مرحبا'}, rtl=True), [])
         self.assertEqual(compare({'x': 'Hello'}, {'x': 'Hello'}), [])
 
+    def test_unicode_review_is_opt_in(self):
+        source = {'text': 'Welcome', 'question': 'Really???', 'same': '\ufffd'}
+        target = {'text': '??? \ufffd', 'question': 'Really???', 'same': '\ufffd'}
+        self.assertEqual(compare(source, target), [])
+        issues = compare(source, target, check_unicode=True)
+        self.assertEqual({i.code for i in issues}, {'unicode_replacement', 'unicode_question_run'})
+        self.assertTrue(all(i.path == '/text' and i.severity == 'warning' for i in issues))
+        self.assertEqual(compare({'x':'Okay'}, {'x':'هل أنت بخير؟'}, check_unicode=True), [])
+
     def test_invalid_json(self):
         with TemporaryDirectory() as root:
             p = Path(root) / 'bad.json'
-            for invalid in ['{"x": 1, "x": 2}', '[1]', '{"x": NaN}']:
+            for invalid in ['{"x": 1, "x": 2}', '[1]', '{"x": NaN}', '{"x": 1e999}', r'{"x": "\ud800"}', r'{"\udfff": "bad"}']:
                 p.write_text(invalid, encoding='utf-8')
                 with self.assertRaises(ValueError):
                     load_resource(p)
