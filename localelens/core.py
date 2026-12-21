@@ -11,7 +11,7 @@ from typing import Any
 
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]*")
 DOUBLE = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_.-]*)\s*\}\}")
-PRINTF = re.compile(r"%(?:([1-9][0-9]*)\$)?([sdif])")
+PRINTF = re.compile(r"%%|%(?:([1-9][0-9]*)\$)?([sdif])")
 ARABIC = re.compile(r"[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]")
 LATIN = re.compile(r"[A-Za-z]")
 
@@ -135,7 +135,9 @@ def placeholders(text: str) -> Counter[str]:
             i = j
     walk(text)
     sequence = 0
-    for match in PRINTF.finditer(text.replace('%%', '')):
+    for match in PRINTF.finditer(text):
+        if match.group() == '%%':
+            continue
         index, spec = match.groups()
         if index is None:
             sequence += 1

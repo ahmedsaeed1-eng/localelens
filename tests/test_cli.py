@@ -43,6 +43,17 @@ class CLITests(unittest.TestCase):
             data = json.loads(output.stdout)
             self.assertEqual(data['summary'], {'errors': 0, 'warnings': 2})
 
+    def test_printf_preserves_escape_boundaries(self):
+        with TemporaryDirectory() as root:
+            source, target = Path(root) / 'a.json', Path(root) / 'b.json'
+            source.write_text('{"message":"%1%%$s %%s %%%d"}', encoding='utf-8')
+            target.write_text('{"message":"%d"}', encoding='utf-8')
+            self.assertEqual(self.invoke(source, target).returncode, 0)
+            target.write_text('{"message":"%%d"}', encoding='utf-8')
+            result = self.invoke(source, target)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(json.loads(result.stdout)['issues'][0]['code'], 'placeholder_mismatch')
+
     def test_failure_modes(self):
         with TemporaryDirectory() as root:
             p, q = Path(root) / 'a.json', Path(root) / 'b.json'
